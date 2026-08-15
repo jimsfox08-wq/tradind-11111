@@ -9,14 +9,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Nom et code requis" }, { status: 400 });
     }
 
-    const user = await db.appUser.findUnique({ where: { name: name.trim() } });
+    const user = await db.appUser.findFirst({ 
+      where: { 
+        name: name.trim(),
+        code: code 
+      } 
+    });
 
-    if (!user || user.code !== code) {
+    if (!user) {
       return NextResponse.json({ error: "Nom ou code Incorrect" }, { status: 401 });
     }
 
-    return NextResponse.json({ 
-      user: { id: user.id, name: user.name, role: user.role }, 
+    return NextResponse.json({
+      user: { id: user.id, name: user.name, role: user.role },
     });
   } catch (error) {
     console.error("Login error:", error);
