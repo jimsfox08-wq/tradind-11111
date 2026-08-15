@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AppUser {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  code      String   @unique
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+}
+
+model Post {
+  id         String    @id @default(cuid())
+  authorId   String
+  authorName String
+  content    String
+  imageUrl   String?
+  videoUrl   String?
+  category   String    @default("Général")
+  pinned     Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  likes     Like[]
+  comments  Comment[]
+}
+
+model Like {
+  id     String @id @default(cuid())
+  postId String
+  userId String
+  user   String
+
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  userName  String
+  content   String
+  createdAt DateTime @default(now())
+
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  role      String   // "user" or "assistant"
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
